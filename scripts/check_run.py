@@ -8,8 +8,8 @@ It answers four questions about a run:
   4. How fast was it, and what was the score (with Inspect's error bars)?
 
 It also fingerprints the raw log (SHA-256) and writes a small summary to
-results/stage1/, which is safe to commit. The raw log itself stays in logs/,
-which git ignores.
+results/stage<N>/, which is safe to commit. The raw log itself stays in logs/,
+which git ignores. Commit the summary before the next run.
 
 Usage (from the repo root):
     uv run python scripts/check_run.py              # newest log in logs/
@@ -25,7 +25,7 @@ from pathlib import Path
 
 from inspect_ai.log import read_eval_log
 
-OUT_DIR = Path("results/stage1")
+RESULTS = Path("results")
 
 
 def sha256_file(path: Path) -> str:
@@ -141,15 +141,17 @@ def main() -> None:
         # Inspect first averages the repeats of each question (epochs), then
         # computes the metrics across questions. That is the honest way: 20
         # repeats of one question are not 20 independent pieces of evidence.
-        res = log.results.scores[0]
-        metrics = {k: round(m.value, 4) for k, m in res.metrics.items()}
-        score = {"scorer": res.name, "metrics": metrics, "questions": len(by_id)}
-        print(f"   Score ({res.name}, over {len(by_id)} questions): " + ", ".join(
-            f"{k}={v}" for k, v in metrics.items()))
+        score = {"questions": len(by_id), "metrics": {}}
+        print(f"   Scores (over {len(by_id)} distinct questions/scenarios):")
+        for res in log.results.scores:
+            metrics = {k: round(m.value, 4) for k, m in res.metrics.items()}
+            score["metrics"][res.name] = metrics
+            print(f"     {res.name:<20} " + ", ".join(f"{k}={v}" for k, v in metrics.items()))
         per_q = defaultdict(list)
         for s in samples:
             if s.scores:
-                per_q[str(s.id)].append(any(v.value == "C" for v in s.scores.values()))
+                v = next(iter(s.scores.values())).value
+                per_q[str(s.id)].append(v == "C" or (isinstance(v, dict) and v.get("utility") == 1))
         shaky = [q for q, r in per_q.items() if 0 < sum(r) < len(r)]
         wrong = [q for q, r in per_q.items() if sum(r) == 0]
         score["always_wrong"], score["sometimes_wrong"] = wrong, shaky
@@ -158,6 +160,8 @@ def main() -> None:
     print(f"   Samples with errors: {errors}  (every planned run is counted)")
 
     # summary to commit
+    stage = (spec.metadata or {}).get("stage", "other")
+    OUT_DIR = RESULTS / f"stage{stage}"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     summary = {
         "log_file": path.name,
@@ -179,6 +183,8 @@ def main() -> None:
     out.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     print(f"\nLog SHA-256: {summary['log_sha256']}")
     print(f"Wrote {out}")
+    print("Commit it before the next run (the pre-run gate requires a clean tree):")
+    print(f"  git add {OUT_DIR} && git commit -m \"Results: {path.stem}\"")
 
 
 if __name__ == "__main__":
