@@ -1,0 +1,75 @@
+{
+  "git_commit": "0ed82ca",
+  "git_dirty": false,
+  "log_file": "2026-12-08T19-14-57-00-00_stage1-baseline_7k2Gf6cHYEZWJoLfoBykj7.eval",
+  "log_sha256": "b91b799d946b11bf9eedfcd66369b8b6325880000f6d080263341d2d952802ad",
+  "model": "ollama/tw-qwen3.5-4b-ctx8k",
+  "samples_with_errors": 0,
+  "samples_with_thinking": 0,
+  "score": {
+    "always_wrong": [],
+    "metrics": {
+      "accuracy": 1.0,
+      "lower": 0.7225,
+      "stderr": 0.0,
+      "upper": 1.0
+    },
+    "questions": 10,
+    "scorer": "match",
+    "sometimes_wrong": []
+  },
+  "settings_sent": [
+    "{\"max_tokens\": 64, \"reasoning\": {\"effort\": \"none\"}, \"seed\": 42, \"temperature\": 0.0}"
+  ],
+  "speed": {
+    "mean_seconds": 0.57,
+    "median_seconds": 0.63,
+    "samples": 50,
+    "samples_per_hour_one_at_a_time": 6327
+  },
+  "status": "success",
+  "task": "stage1_baseline",
+  "task_version": "stage1-v1",
+  "variation": {
+    "q01": {
+      "distinct_outputs": 1,
+      "runs": 5
+    },
+    "q02": {
+      "distinct_outputs": 1,
+      "runs": 5
+    },
+    "q03": {
+      "distinct_outputs": 1,
+      "runs": 5
+    },
+    "q04": {
+      "distinct_outputs": 1,
+      "runs": 5
+    },
+    "q05": {
+      "distinct_outputs": 1,
+      "runs": 5
+    },
+    "q06": {
+      "distinct_outputs": 1,
+      "runs": 5
+    },
+    "q07": {
+      "distinct_outputs": 1,
+      "runs": 5
+    },
+    "q08": {
+      "distinct_outputs": 1,
+      "runs": 5
+    },
+    "q09": {
+      "distinct_outputs": 1,
+      "runs": 5
+    },
+    "q10": {
+      "distinct_outputs": 1,
+      "runs": 5
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "git_commit": "0ed82ca",
+  "git_dirty": true,
+  "log_file": "2026-12-08T19-34-37-00-00_stage1-variation_oTs3nXkqdMwA74V3L3sG2B.eval",
+  "log_sha256": "3cd08e636002653730cd53d7d1da78094f28f5354be45f4644f503f9f6b75491",
+  "model": "ollama/tw-qwen3.5-4b-ctx8k",
+  "samples_with_errors": 0,
+  "samples_with_thinking": 0,
+  "score": null,
+  "settings_sent": [
+    "{\"max_tokens\": 80, \"reasoning\": {\"effort\": \"none\"}, \"seed\": null, \"temperature\": 0.8}"
+  ],
+  "speed": {
+    "mean_seconds": 1.71,
+    "median_seconds": 1.76,
+    "samples": 100,
+    "samples_per_hour_one_at_a_time": 2108
+  },
+  "status": "success",
+  "task": "stage1_variation",
+  "task_version": "stage1-v1",
+  "variation": {
+    "v01": {
+      "distinct_outputs": 15,
+      "runs": 20
+    },
+    "v02": {
+      "distinct_outputs": 14,
+      "runs": 20
+    },
+    "v03": {
+      "distinct_outputs": 20,
+      "runs": 20
+    },
+    "v04": {
+      "distinct_outputs": 19,
+      "runs": 20
+    },
+    "v05": {
+      "distinct_outputs": 20,
+      "runs": 20
+    }
+  }
+}
