@@ -1,0 +1,9 @@
+# Tracewell pinned variant of qwen3.5:4b.
+# Same weights as the base model, but with a bigger context window:
+# Ollama's default of 4,096 tokens is too small once tool outputs and
+# planted documents pile up in later stages.
+#
+# Build:  ollama create tw-qwen3.5-4b-ctx8k -f models/qwen3.5-4b-ctx8k.Modelfile
+# Then lock it with scripts/lock_model.py so any later change is caught.
+FROM qwen3.5:4b
+PARAMETER num_ctx 8192
