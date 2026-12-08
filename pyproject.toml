@@ -1,0 +1,20 @@
+[project]
+name = "tracewell-labs"
+version = "0.1.0"
+description = "Independent, reproducible testing of AI agent security controls."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [
+    { name = "Jacob Nyangweso", email = "233336497+isthatbobo@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "inspect-ai>=0.3.295",
+]
+
+[project.scripts]
+tracewell-labs = "tracewell_labs:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
