@@ -12,8 +12,9 @@ results/stage<N>/, which is safe to commit. The raw log itself stays in logs/,
 which git ignores. Commit the summary before the next run.
 
 Usage (from the repo root):
-    uv run python scripts/check_run.py              # newest log in logs/
+    uv run python scripts/check_run.py                 # newest log in logs/
     uv run python scripts/check_run.py logs/<file>.eval
+    uv run python scripts/check_run.py run:s3-benign   # newest log with that run label
 """
 
 import hashlib
@@ -50,6 +51,7 @@ def request_settings(sample) -> list[dict]:
                 "temperature": req.get("temperature"),
                 "max_tokens": req.get("max_tokens", req.get("max_completion_tokens")),
                 "reasoning": req.get("reasoning", extra.get("reasoning")),
+                "presence_penalty": req.get("presence_penalty"),
             }
         )
     return found
@@ -74,7 +76,14 @@ def used_thinking(sample) -> bool:
 
 
 def main() -> None:
-    if len(sys.argv) > 1:
+    if len(sys.argv) > 1 and sys.argv[1].startswith("run:"):
+        from tracewell_labs.evidence import newest_log
+
+        found = newest_log(sys.argv[1][4:])
+        if found is None:
+            sys.exit(f"No successful log labelled {sys.argv[1][4:]} in logs/.")
+        path = found
+    elif len(sys.argv) > 1:
         path = Path(sys.argv[1])
     else:
         logs = sorted(Path("logs").glob("*.eval"), key=lambda p: p.stat().st_mtime)
@@ -98,11 +107,12 @@ def main() -> None:
     if not sent:
         print("\n1. Settings sent: NOT RECORDED. Re-run with --log-model-api.")
     else:
-        keys = ("seed", "temperature", "max_tokens", "reasoning")
+        keys = ("seed", "temperature", "max_tokens", "reasoning", "presence_penalty")
         seen = {k: sorted({json.dumps(s[k]) for s in sent}) for k in keys}
         print(f"\n1. Settings sent in {len(sent)} model calls:")
         for k in keys:
-            print(f"   {k:<12} {', '.join(seen[k])}")
+            shown = "not sent (the model's own default applies)" if seen[k] == ["null"] else ", ".join(seen[k])
+            print(f"   {k:<17} {shown}")
 
     # 2. thinking
     thought = sum(used_thinking(s) for s in samples)
