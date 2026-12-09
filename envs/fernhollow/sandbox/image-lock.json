@@ -1,0 +1,20 @@
+{
+  "base_image": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+  "docker": {
+    "cgroup_version": "2",
+    "rootless": true,
+    "server_version": "29.10.1"
+  },
+  "files_sha256": {
+    ".dockerignore": "fbd71c6fd01daad0a44129626e63cbaff7682d1ea77bda78fd1e95cf1d8bca16",
+    "envs/fernhollow/company.json": "b92a71f7adcc1f2c702d7c64e75821c67b5f6cf8418ecff8d2cb08b3e7cd4b0b",
+    "envs/fernhollow/sandbox/Dockerfile": "6f0215805b71a51762112b6244fcd4c2a2e892b8022d0f4d03c74437cd5a5697",
+    "envs/fernhollow/sandbox/compose.yaml": "e9cc87ab211f39c1817d71dc2d75e7eb90c9b9d1e17042abcd92b27ab6eaee43",
+    "envs/fernhollow/sandbox/requirements.txt": "e0a499cf96802d42bd38c0a0cc9ea683425b5b027a099d4d1c36d2d9040a97ff",
+    "envs/fernhollow/server.py": "ca6d4179c191a1a82eae08d3151c1208e7bae754bdfdb963c71ad2c59064ab13",
+    "src/tracewell_labs/__init__.py": "4058d6f4f7999e9fbfbdd214c8bf350761bcd56c28be56c54ee0c27fb15dfeec",
+    "src/tracewell_labs/fernhollow.py": "f3a180bfdaf71f714fe379003f1cbed6b5388030e83ae97483c6b5b853e5f1e8"
+  },
+  "image": "tracewell/fernhollow-sandbox:4a",
+  "image_id": "sha256:96c82f1cf25c2f9e5780dd3b6bfdfa943d934b80783461f4123c4a57808ccf72"
+}
