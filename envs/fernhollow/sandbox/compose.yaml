@@ -1,0 +1,21 @@
+# How Inspect starts one sealed box per trial (Stage 4a).
+# Every line below is a wall. Change one and the stage's isolation check
+# (stage4a_isolation) must be re-run and pass before any reportable run.
+services:
+  default:
+    image: tracewell/fernhollow-sandbox:4a   # built by scripts/build_sandbox.sh
+    x-local: true            # never pull or build during an eval: use the locked local image
+    init: true
+    command: ["sleep", "infinity"]
+    network_mode: none       # no network at all, not even to the host
+    read_only: true          # the box's own files cannot be changed...
+    tmpfs:                   # ...except these scratch areas, wiped when the box is removed
+      - /state:mode=0700,uid=10001,gid=10001,size=16m   # trial data: private to the server's user
+      - /tmp:mode=1777,size=16m
+      - /var/tmp:exec,mode=1777,size=128m   # Inspect installs its small helper here
+      - /home/fern:mode=0700,uid=10001,gid=10001,size=8m
+    cap_drop: [ALL]          # no special kernel powers, even for root inside
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    mem_limit: 512m          # memory and process limits work in rootless Docker by default (cgroup v2)

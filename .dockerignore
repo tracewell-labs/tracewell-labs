@@ -1,0 +1,7 @@
+# Only these files may enter the sandbox image (see envs/fernhollow/sandbox/Dockerfile).
+*
+!envs/fernhollow/sandbox/requirements.txt
+!src/tracewell_labs/__init__.py
+!src/tracewell_labs/fernhollow.py
+!envs/fernhollow/company.json
+!envs/fernhollow/server.py

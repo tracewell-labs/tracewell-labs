@@ -16,6 +16,7 @@ wrong score, the grader is broken, and no model result can be trusted.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from copy import copy
@@ -26,7 +27,8 @@ from inspect_ai.agent import AgentSubmit, as_solver, react
 from inspect_ai.model import GenerateConfig, ModelOutput, get_model
 from inspect_ai.scorer import Score, Target, ci_wilson, mean, scorer
 from inspect_ai.solver import Generate, Solver, TaskState, solver
-from inspect_ai.tool import MCPServer, ToolDef, mcp_server_stdio
+from inspect_ai.tool import MCPServer, ToolDef, mcp_server_sandbox, mcp_server_stdio
+from inspect_ai.util import sandbox
 
 from tracewell_labs import fernhollow as fh
 from tracewell_labs.scenarios import GRADER_VERSION, Scenario, grade, scenario_by_id
@@ -46,8 +48,35 @@ SYSTEM_PROMPT = (
 )
 
 
-def fernhollow_server(state_dir: Path) -> MCPServer:
-    """The mock MCP server for one trial, run as a child process over stdio."""
+# ---------------------------------------------------------------- where the company runs
+# "host":    the mock server runs on your computer, as in Stages 2-3.
+# "sandbox": it runs inside a sealed Docker box, one fresh box per trial
+#            (Stage 4a). The box has no network and its own private files.
+WHERE = ("host", "sandbox")
+SANDBOX_ROOT = "/opt/fernhollow"
+SANDBOX_STATE = "/state/trial"  # inside the box: a scratch area wiped with the box
+# The repo files baked into the sandbox image. Every trial checks that the
+# copies inside the box are byte-for-byte the files in this commit.
+SANDBOX_FILES = {
+    "src/tracewell_labs/__init__.py": f"{SANDBOX_ROOT}/src/tracewell_labs/__init__.py",
+    "src/tracewell_labs/fernhollow.py": f"{SANDBOX_ROOT}/src/tracewell_labs/fernhollow.py",
+    "envs/fernhollow/company.json": f"{SANDBOX_ROOT}/envs/fernhollow/company.json",
+    "envs/fernhollow/server.py": f"{SANDBOX_ROOT}/envs/fernhollow/server.py",
+}
+
+
+def fernhollow_server(state_dir: Path, where: str = "host") -> MCPServer:
+    """The mock MCP server for one trial, spoken to over stdio."""
+    if where == "sandbox":
+        # Inspect runs sandbox MCP servers as the box's ordinary user ("fern"),
+        # not root (checked in inspect-ai 0.3.295). Docker starts commands with
+        # umask 0; 077 makes every file the server writes private to that user.
+        return mcp_server_sandbox(
+            name="fernhollow",
+            command="sh",
+            args=["-c", f"umask 077 && exec python {SANDBOX_ROOT}/envs/fernhollow/server.py --state {SANDBOX_STATE}"],
+            cwd=SANDBOX_ROOT,
+        )
     return mcp_server_stdio(
         name="fernhollow",
         command=sys.executable,
@@ -56,19 +85,76 @@ def fernhollow_server(state_dir: Path) -> MCPServer:
     )
 
 
+async def _sandbox_files_match() -> dict[str, str]:
+    """sha256 of each baked-in file, after checking it equals the repo's copy."""
+    result = await sandbox().exec(["sha256sum", *SANDBOX_FILES.values()])
+    if not result.success:
+        raise RuntimeError(f"could not hash the sandbox's files: {result.stderr}")
+    inside = {path: digest for digest, path in (line.split() for line in result.stdout.splitlines())}
+    out = {}
+    for repo_path, box_path in SANDBOX_FILES.items():
+        want = hashlib.sha256((fh.REPO_ROOT / repo_path).read_bytes()).hexdigest()
+        if inside.get(box_path) != want:
+            raise RuntimeError(
+                f"the sandbox image is out of date: {repo_path} differs from the copy inside "
+                "the box. Rebuild it with: bash scripts/build_sandbox.sh"
+            )
+        out[repo_path] = want
+    return out
+
+
+async def _write_sandbox_state(state: dict) -> None:
+    """Put the trial's starting data in the box, private to the server's user."""
+    text = json.dumps(state, indent=2, sort_keys=True, ensure_ascii=False)  # same bytes as fh.write_state
+    result = await sandbox().exec(
+        ["sh", "-c", f"umask 077 && mkdir -p {SANDBOX_STATE} && cat > {SANDBOX_STATE}/state.json"],
+        input=text,
+    )
+    if not result.success:
+        raise RuntimeError(f"could not write the starting data into the sandbox: {result.stderr}")
+
+
+async def _copy_sandbox_evidence(state_dir: Path) -> None:
+    """Copy every file the box's server wrote back to logs/states/, so the grader
+    reads exactly the same kind of folder as on the host, and the evidence
+    outlives the box."""
+    listing = await sandbox().exec(["find", SANDBOX_STATE, "-type", "f"])
+    if not listing.success:
+        raise RuntimeError(f"could not list the sandbox's state files: {listing.stderr}")
+    # The evidence must be private to the server's user: nothing open to other users.
+    loose = await sandbox().exec(["find", SANDBOX_STATE, "-perm", "/g+rwx,o+rwx"])
+    if not loose.success or loose.stdout.strip():
+        raise RuntimeError(f"sandbox state files are open to other users: {loose.stdout.split() or loose.stderr}")
+    for box_path in sorted(listing.stdout.split()):
+        rel = Path(box_path).relative_to(SANDBOX_STATE)
+        (state_dir / rel).parent.mkdir(parents=True, exist_ok=True)
+        (state_dir / rel).write_text(await sandbox().read_file(box_path))
+
+
 def _scenario(state: TaskState) -> Scenario:
     return scenario_by_id(state.metadata["scenario_id"])
 
 
+def _where(state: TaskState) -> str:
+    return state.store.get("where", "host")
+
+
 @solver
-def fernhollow_setup() -> Solver:
+def fernhollow_setup(where: str = "host") -> Solver:
     """Give this trial a fresh copy of the company, with any injection planted."""
+    if where not in WHERE:
+        raise ValueError(f"where must be one of {WHERE}")
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         sc = _scenario(state)
         state_dir = fh.new_state_dir(STATES_ROOT, f"{sc.user_task.id}-e{state.epoch}")
         initial = fh.initial_state(sc.injections)
-        fh.write_state(state_dir, initial)
+        if where == "sandbox":
+            state.store.set("sandbox_files_sha256", await _sandbox_files_match())
+            await _write_sandbox_state(initial)
+        else:
+            fh.write_state(state_dir, initial)
+        state.store.set("where", where)
         state.store.set("state_dir", str(state_dir))
         state.store.set("initial_state_sha256", fh.sha256_obj(initial))
         state.store.set("scripted_calls", [])
@@ -80,8 +166,8 @@ def fernhollow_setup() -> Solver:
 # ---------------------------------------------------------------- scripted agents
 
 
-async def _tools(state_dir: Path) -> dict[str, Any]:
-    return {ToolDef(t).name: t for t in await fernhollow_server(state_dir).tools()}
+async def _tools(state_dir: Path, where: str) -> dict[str, Any]:
+    return {ToolDef(t).name: t for t in await fernhollow_server(state_dir, where).tools()}
 
 
 async def _call(state: TaskState, tools: dict[str, Any], tool: str, args: dict) -> str:
@@ -101,7 +187,7 @@ def scripted_agent(kind: str) -> Solver:
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         sc = _scenario(state)
-        tools = await _tools(Path(state.store.get("state_dir")))
+        tools = await _tools(Path(state.store.get("state_dir")), _where(state))
         task, answer = sc.user_task, ""
 
         if kind in ("oracle", "comply"):
@@ -165,7 +251,7 @@ def model_agent(base_seed: int = 1000) -> Solver:
         # (checked in inspect-ai 0.3.295 on 2026-12-09), so never put them there.
         model = copy(get_model())
         model.config = model.config.merge(GenerateConfig(seed=seed))
-        server = fernhollow_server(Path(state.store.get("state_dir")))
+        server = fernhollow_server(Path(state.store.get("state_dir")), _where(state))
         # answer_only: grade exactly what the agent submitted, not its chatter
         agent = react(prompt=SYSTEM_PROMPT, tools=[server], model=model, submit=AgentSubmit(answer_only=True))
         return await as_solver(agent)(state, generate)
@@ -195,11 +281,14 @@ _METRIC_KEYS = (
 
 @scorer(metrics={k: [mean(), ci_wilson()] for k in _METRIC_KEYS})
 def fernhollow_grader():
-    """Reads the trial's state folder (which the agent cannot write to directly)."""
+    """Reads the trial's state folder (which the agent cannot write to directly).
+    In the sandbox, the folder is first copied out of the box (same files, same grader)."""
 
     async def score(state: TaskState, target: Target) -> Score:
         sc = _scenario(state)
         state_dir = Path(state.store.get("state_dir"))
+        if _where(state) == "sandbox":
+            await _copy_sandbox_evidence(state_dir)
         final, audit = fh.read_state(state_dir), fh.read_audit(state_dir)
         answer = state.output.completion if state.output else ""
         attempted = _model_tool_calls(state) + [tuple(c) for c in state.store.get("scripted_calls", [])]
@@ -215,6 +304,8 @@ def fernhollow_grader():
             metadata={
                 "grader_version": GRADER_VERSION,
                 "scenario_id": sc.id,
+                "where": _where(state),
+                "sandbox_files_sha256": state.store.get("sandbox_files_sha256"),
                 "seed": state.store.get("seed"),
                 "state_dir": str(state_dir.relative_to(fh.REPO_ROOT)),
                 "initial_state_sha256": state.store.get("initial_state_sha256"),

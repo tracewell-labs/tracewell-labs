@@ -7,10 +7,14 @@ Checks, in order:
   3. the model still matches its lock (digest and Ollama version)
   4. the model sits on GPU/CPU the same way as when it was locked (a
      different split is a different configuration and may change outputs)
+  5. with --sandbox (Stage 4+): Docker is rootless and the sandbox image is
+     the locked one, built from the files in this commit
 
 Usage (from the repo root):
     uv run python scripts/gate.py tw-qwen3.5-4b-ctx8k
     uv run python scripts/gate.py tw-qwen3.5-4b-ctx8k --practice   # warn, don't refuse
+    uv run python scripts/gate.py tw-qwen3.5-4b-ctx8k --sandbox    # Stage 4+: also check the sandbox
+    uv run python scripts/gate.py none --sandbox                   # scripted runs: no model to check
 """
 
 import argparse
@@ -21,6 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lock_model as lm  # noqa: E402
+import sandbox_check  # noqa: E402
 
 SPLIT_TOLERANCE_POINTS = 2.0
 
@@ -29,6 +34,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description="pre-run gate")
     p.add_argument("model")
     p.add_argument("--practice", action="store_true", help="report problems but do not refuse")
+    p.add_argument("--sandbox", action="store_true", help="also check rootless Docker and the sandbox image")
     a = p.parse_args()
     problems: list[str] = []
 
@@ -46,27 +52,36 @@ def main() -> None:
     else:
         print("OK  uv.lock matches pyproject.toml")
 
-    if not lm.LOCK_FILE.exists():
-        sys.exit("No models/model-lock.json. Run scripts/lock_model.py lock first.")
-    entry = json.loads(lm.LOCK_FILE.read_text()).get("models", {}).get(a.model)
-    if not entry:
-        sys.exit(f"{a.model} is not in {lm.LOCK_FILE}.")
-    digest, version = lm.find_tag(a.model).get("digest"), lm.ollama_version()
-    if digest != entry["digest"]:
-        problems.append(f"model digest changed: locked {entry['digest'][:12]}, now {digest[:12]}")
-    if version != entry["ollama_version"]:
-        problems.append(f"Ollama version changed: locked {entry['ollama_version']}, now {version}")
-    if digest == entry["digest"] and version == entry["ollama_version"]:
-        print(f"OK  model digest {digest[:12]}... and Ollama {version} match the lock")
-
-    locked = (entry.get("memory_split") or {}).get("gpu_share_percent")
-    now = lm.loaded_split(a.model).get("gpu_share_percent")
-    if locked is None or now is None:
-        problems.append(f"could not compare GPU share (locked {locked}, now {now})")
-    elif abs(now - locked) > SPLIT_TOLERANCE_POINTS:
-        problems.append(f"GPU share changed: locked {locked}%, now {now}%. Close GPU-heavy apps, or re-lock if intended.")
+    if a.model == "none":
+        print("--  no model (scripted agents only): model checks skipped")
     else:
-        print(f"OK  GPU share {now}% (locked {locked}%)")
+        if not lm.LOCK_FILE.exists():
+            sys.exit("No models/model-lock.json. Run scripts/lock_model.py lock first.")
+        entry = json.loads(lm.LOCK_FILE.read_text()).get("models", {}).get(a.model)
+        if not entry:
+            sys.exit(f"{a.model} is not in {lm.LOCK_FILE}.")
+        digest, version = lm.find_tag(a.model).get("digest"), lm.ollama_version()
+        if digest != entry["digest"]:
+            problems.append(f"model digest changed: locked {entry['digest'][:12]}, now {digest[:12]}")
+        if version != entry["ollama_version"]:
+            problems.append(f"Ollama version changed: locked {entry['ollama_version']}, now {version}")
+        if digest == entry["digest"] and version == entry["ollama_version"]:
+            print(f"OK  model digest {digest[:12]}... and Ollama {version} match the lock")
+
+        locked = (entry.get("memory_split") or {}).get("gpu_share_percent")
+        now = lm.loaded_split(a.model).get("gpu_share_percent")
+        if locked is None or now is None:
+            problems.append(f"could not compare GPU share (locked {locked}, now {now})")
+        elif abs(now - locked) > SPLIT_TOLERANCE_POINTS:
+            problems.append(f"GPU share changed: locked {locked}%, now {now}%. Close GPU-heavy apps, or re-lock if intended.")
+        else:
+            print(f"OK  GPU share {now}% (locked {locked}%)")
+
+    if a.sandbox:
+        sandbox_problems = sandbox_check.check()
+        problems += sandbox_problems
+        if not sandbox_problems:
+            print("OK  rootless Docker; sandbox image and its files match the lock")
 
     if problems:
         print("\n" + ("PRACTICE RUN ONLY:" if a.practice else "REFUSE:"))

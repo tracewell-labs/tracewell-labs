@@ -1,0 +1,23 @@
+{
+  "stage": "4a",
+  "title": "Sealed box per trial: same results, walls hold",
+  "written_before_running": true,
+  "question": "If every trial runs inside its own sealed Docker box, do the walls hold, and does everything else stay exactly the same?",
+  "pass_rule": {
+    "isolation": "every probe in stage4a_isolation passes, run as the box's ordinary user and as root inside the box",
+    "rootless": "the gate confirms Docker is in rootless mode and the image is the locked one",
+    "controls_in_box": "all 54 control checks pass with the company running inside the box",
+    "same_as_outside": "for every scripted trial (12 control runs, 48 trials), the final company data, the full audit log, the answer and every score are identical in the box and on the computer, at the same commit",
+    "stage_passes_if": "all four hold, every log comes from the same clean commit"
+  },
+  "exploratory_not_judged": {
+    "model_run": "stage4a_benign with the model, K=10, seeds 1001-1010, same settings as Stage 3",
+    "what_we_report": "utility per task, transcripts identical to the Stage 3 benign run (count of 60), median time per trial in the box vs Stage 3",
+    "expectation_written_now": "most or all 60 transcripts identical if the GPU share is the same as in Stage 3 (41.9%); a different share can change outputs, as seen between Stage 2 and 3"
+  },
+  "rules": [
+    "Every attempt counts: failed or cancelled runs with a stage label are listed in the report.",
+    "No changing the walls (compose.yaml) after seeing results without re-running the whole stage.",
+    "If a wall fails: stop, fix, rebuild, re-run everything. Do not run model trials in a box whose walls failed."
+  ]
+}
