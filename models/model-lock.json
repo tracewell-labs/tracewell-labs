@@ -36,12 +36,12 @@
         "ram_gib": 15.5
       },
       "host_label": "desktop",
-      "locked_at": "2026-12-08T19:10:46+00:00",
+      "locked_at": "2026-12-09T07:09:58+00:00",
       "memory_split": {
         "context_length": 8192,
-        "gpu_share_percent": 41.9,
+        "gpu_share_percent": 38.0,
         "size_bytes": 3377143818,
-        "size_vram_bytes": 1415462255
+        "size_vram_bytes": 1283603823
       },
       "ollama_version": "0.40.21",
       "parameters": "num_ctx                        8192\npresence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
