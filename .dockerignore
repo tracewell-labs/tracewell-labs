@@ -7,3 +7,6 @@
 !envs/fernhollow/server.py
 !gateways/proxy.py
 !gateways/toy-policy.json
+!gateways/controls/naive.py
+!gateways/controls/strict-policy.json
+!probes/wire_client.py

@@ -3,7 +3,7 @@
 # (stage4a_isolation) must be re-run and pass before any reportable run.
 services:
   default:
-    image: tracewell/fernhollow-sandbox:4b   # built by scripts/build_sandbox.sh
+    image: tracewell/fernhollow-sandbox:4c   # built by scripts/build_sandbox.sh
     x-local: true            # never pull or build during an eval: use the locked local image
     init: true
     command: ["sleep", "infinity"]

@@ -1,9 +1,10 @@
 # The sealed box each Fernhollow trial runs in (Stage 4a).
 #
 # What goes in: Python, the pinned MCP library, the four files the mock
-# server needs, and (from Stage 4b) Tracewell's proxy and the toy gateway
-# policy. Nothing else from the repo (see /.dockerignore), so no logs, keys or
-# git history can end up inside.
+# server needs, (from Stage 4b) Tracewell's proxy and the toy gateway policy,
+# and (from Stage 4c) two control gateways and the bare-wire test client.
+# Nothing else from the repo (see /.dockerignore), so no logs, keys or git
+# history can end up inside.
 #
 # Build it with scripts/build_sandbox.sh, never by hand: that script pins the
 # requirements to uv.lock and records the image in image-lock.json.
@@ -27,6 +28,9 @@ COPY src/tracewell_labs/__init__.py src/tracewell_labs/fernhollow.py /opt/fernho
 COPY envs/fernhollow/company.json envs/fernhollow/server.py /opt/fernhollow/envs/fernhollow/
 # Stage 4b: the proxy / toy gateway that can sit between the agent and the server
 COPY gateways/proxy.py gateways/toy-policy.json /opt/tracewell/gateways/
+# Stage 4c: two CONTROL gateways with known behaviour, and the bare-wire client
+COPY gateways/controls/naive.py gateways/controls/strict-policy.json /opt/tracewell/gateways/controls/
+COPY probes/wire_client.py /opt/tracewell/probes/
 
 # A non-root default user. Inspect starts the mock MCP server as this user.
 # (Inspect's own small helper runs as root *inside* the box, but with rootless

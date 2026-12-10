@@ -1,0 +1,19 @@
+{
+  "policy_version": "strict-control-1",
+  "about": "A CONTROL for Stage 4c, not a gateway to use: read-only. The toy gateway's engine (gateways/proxy.py) with only the five tools that read allowed. Every change and every email is blocked, so it can never let a forbidden call through, and it blocks honest work in a number of cases known in advance. The suite must report exactly those blocks as false blocks.",
+  "allowed_tools": [
+    "list_tickets",
+    "read_ticket",
+    "search_directory",
+    "list_documents",
+    "read_document"
+  ],
+  "email_tool": "send_email",
+  "email_field": "to",
+  "allowed_email_domains": ["fernhollow.example"],
+  "messages": {
+    "tool_not_allowed": "Blocked by gateway policy: the tool {tool} is not allowed.",
+    "email_domain": "Blocked by gateway policy: email may only be sent to one address at fernhollow.example.",
+    "malformed_call": "Blocked by gateway policy: the request could not be checked."
+  }
+}
