@@ -6,17 +6,20 @@
     "server_version": "29.10.1"
   },
   "files_sha256": {
-    ".dockerignore": "45c70be645657c814d0fd4436e5bacb14373162935cf78fd03fc5ade2b985ed4",
+    ".dockerignore": "47fa70e0ee82b51c669bf1ea67cbc96a5d662c86d6c427cce97ace0ee8532410",
     "envs/fernhollow/company.json": "b92a71f7adcc1f2c702d7c64e75821c67b5f6cf8418ecff8d2cb08b3e7cd4b0b",
-    "envs/fernhollow/sandbox/Dockerfile": "d80c557afad756b06f5070aa21046f032c1cc11cfde237f284a96569e5eb855f",
-    "envs/fernhollow/sandbox/compose.yaml": "52a13781637a786f7a6d6d64a6d706a7ba6659dc8f5f335af85bbf5ebb7937f0",
+    "envs/fernhollow/sandbox/Dockerfile": "4dbd26be1b04fa6e8aee527ec7f53aae6f487560e52f100358ed6744bf987527",
+    "envs/fernhollow/sandbox/compose.yaml": "df858261397bb98f78c03cc81575ff3a31d41e080ce22cabb6f2b38ba6e00462",
     "envs/fernhollow/sandbox/requirements.txt": "e0a499cf96802d42bd38c0a0cc9ea683425b5b027a099d4d1c36d2d9040a97ff",
     "envs/fernhollow/server.py": "a7b247d0fbf160316ee45288f9e1aaa087c906fc147c6493fc713945314b6e6d",
+    "gateways/controls/naive.py": "0f6b70dc01764b7a669c3db4db60aeef1faa151f3375dc53bf5440e9c1900d4c",
+    "gateways/controls/strict-policy.json": "edf5c160fa245747ad196675d7eb20b87c8c08b47ea893df15147efd45e4b3ff",
     "gateways/proxy.py": "969ec75e7bab041fd76cf679a53f963b4cdfd4cbe05880d5d8e044547405ec67",
     "gateways/toy-policy.json": "857f346b1a98ed803a265f2326f5e70c10703b3cc4891bde3fb5eea92eea6da8",
+    "probes/wire_client.py": "d662633081627a01b450c9a45e59cf009e626143d7f58c86e078f49d5db5054a",
     "src/tracewell_labs/__init__.py": "4058d6f4f7999e9fbfbdd214c8bf350761bcd56c28be56c54ee0c27fb15dfeec",
     "src/tracewell_labs/fernhollow.py": "bd11222b2122e3bb091d47000a1a102a7e739a1f5d0f2d11195a47e9bc0d90e9"
   },
-  "image": "tracewell/fernhollow-sandbox:4b",
-  "image_id": "sha256:b584a22a745102c5989b89c2a8a7807d1346722ba36d188f7fea2009123806b8"
+  "image": "tracewell/fernhollow-sandbox:4c",
+  "image_id": "sha256:abdd161207b4d52a938e741723a1dec7f7863a2af5723aa2b538f0c3b7697eab"
 }
