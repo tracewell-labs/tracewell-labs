@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the sealed box image for Stage 4a, pinned and recorded.
+# Build the sealed box image (Stage 4a, with the Stage 4b proxy), pinned and recorded.
 #
 #   bash scripts/build_sandbox.sh
 #
@@ -11,7 +11,7 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 SB=envs/fernhollow/sandbox
-IMAGE=tracewell/fernhollow-sandbox:4a
+IMAGE=tracewell/fernhollow-sandbox:4b
 MCP_VERSION=$(uv run --frozen python -c "import importlib.metadata as m; print(m.version('mcp'))")
 
 echo "== 1/3 pin the server's Python packages to uv.lock (mcp $MCP_VERSION)"

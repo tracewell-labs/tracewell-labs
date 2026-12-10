@@ -5,3 +5,5 @@
 !src/tracewell_labs/fernhollow.py
 !envs/fernhollow/company.json
 !envs/fernhollow/server.py
+!gateways/proxy.py
+!gateways/toy-policy.json

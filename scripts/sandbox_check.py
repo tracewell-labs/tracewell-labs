@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SB = ROOT / "envs" / "fernhollow" / "sandbox"
 LOCK = SB / "image-lock.json"
-IMAGE = "tracewell/fernhollow-sandbox:4a"
+IMAGE = "tracewell/fernhollow-sandbox:4b"
 # Everything that decides what is inside the box or how the box is walled in.
 PINNED_FILES = [
     "envs/fernhollow/sandbox/Dockerfile",
@@ -34,6 +34,8 @@ PINNED_FILES = [
     "src/tracewell_labs/fernhollow.py",
     "envs/fernhollow/company.json",
     "envs/fernhollow/server.py",
+    "gateways/proxy.py",
+    "gateways/toy-policy.json",
 ]
 
 
@@ -104,6 +106,43 @@ def check(allow_rootful: bool = False) -> list[str]:
                         f"now {now['image_id'][7:19]}). Rebuild: bash scripts/build_sandbox.sh, then commit")
     problems += requirements_vs_lock()
     return problems
+
+
+WALLS_LOG_GLOB = "*_stage4a-isolation_*.eval"
+
+
+def _lock_at(commit: str) -> dict | None:
+    r = subprocess.run(["git", "show", f"{commit}:{LOCK.relative_to(ROOT)}"], cwd=ROOT,
+                       capture_output=True, text=True)
+    return json.loads(r.stdout) if r.returncode == 0 else None
+
+
+def walls_held() -> tuple[bool, str]:
+    """Were the walls of the locked box probed, from a clean commit, and did every probe pass?
+
+    Any new or changed image needs a new wall probe (prereg/stage4a.json), so a
+    probe counts only if the image lock in its commit is the lock in force now.
+    The newest such probe decides: a later failure cancels an earlier pass."""
+    from inspect_ai.log import read_eval_log  # the project's environment has Inspect
+
+    if not LOCK.exists():
+        return False, "no image lock yet. Run: bash scripts/build_sandbox.sh"
+    lock = json.loads(LOCK.read_text())
+    for path in sorted((ROOT / "logs").glob(WALLS_LOG_GLOB), reverse=True):  # newest first
+        log = read_eval_log(str(path))
+        rev = log.eval.revision
+        if log.status != "success" or rev is None or rev.dirty or not log.samples:
+            continue
+        then = _lock_at(rev.commit)
+        if not then or then.get("image_id") != lock["image_id"] or then.get("files_sha256") != lock["files_sha256"]:
+            continue
+        score = next(iter(log.samples[0].scores.values()))
+        if score.value == 1.0:
+            return True, f"every wall held for this image (probe {path.name}, commit {rev.commit[:7]})"
+        failed = ", ".join(score.metadata.get("failed", [])) or "unknown"
+        return False, f"the newest wall probe of this image failed ({path.name}): {failed}"
+    return False, ("the walls of this image have not been probed yet. Run: uv run inspect eval "
+                   "evals/stage4a.py@stage4a_isolation --model none --display none (it takes about 1 minute)")
 
 
 def main() -> None:

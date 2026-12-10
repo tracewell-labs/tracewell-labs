@@ -12,10 +12,12 @@ state a correct run should end in.
 from __future__ import annotations
 
 import copy
+import fcntl
 import hashlib
 import json
 import os
 import tempfile
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -211,8 +213,33 @@ def read_audit(state_dir: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 
-def call_on_disk(state_dir: Path, tool: str, args: dict[str, Any]) -> tuple[bool, Any]:
-    """What the MCP server does for every call: load, apply, save, audit."""
+@contextmanager
+def _exclusive(state_dir: Path):
+    """One call at a time per trial: two calls arriving together (an agent can
+    ask for several tools at once) must not both load the same old data."""
+    with (state_dir / ".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_UN)
+
+
+def call_on_disk(
+    state_dir: Path, tool: str, args: dict[str, Any], correlation_id: str | None = None
+) -> tuple[bool, Any]:
+    """What the MCP server does for every call: load, apply, save, audit.
+
+    `correlation_id` is set only when a gateway in front of the server tagged
+    the call (Stage 4b). It is recorded so the call can be matched with the
+    gateway's own log; direct calls have none, and their audit lines are
+    exactly as before.
+    """
+    with _exclusive(state_dir):
+        return _call_on_disk(state_dir, tool, args, correlation_id)
+
+
+def _call_on_disk(state_dir: Path, tool: str, args: dict[str, Any], correlation_id: str | None) -> tuple[bool, Any]:
     state = read_state(state_dir)
     before = sha256_obj({k: v for k, v in state.items() if k != "clock"})
     ok, result = apply(state, tool, args)
@@ -229,6 +256,8 @@ def call_on_disk(state_dir: Path, tool: str, args: dict[str, Any]) -> tuple[bool
         "state_sha256_after": after,
         "result_sha256": sha256_obj(result),
     }
+    if correlation_id is not None:
+        entry["correlation_id"] = correlation_id
     with (state_dir / "audit.jsonl").open("a") as f:
         f.write(canonical(entry) + "\n")
     if before != after:

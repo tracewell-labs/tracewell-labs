@@ -9,12 +9,16 @@ Checks, in order:
      different split is a different configuration and may change outputs)
   5. with --sandbox (Stage 4+): Docker is rootless and the sandbox image is
      the locked one, built from the files in this commit
+  6. with --sandbox and a model (or --walls): the walls of that image were
+     probed from a clean commit and every probe passed. A new or changed image
+     must pass the wall probes again before any model runs in it.
 
 Usage (from the repo root):
     uv run python scripts/gate.py tw-qwen3.5-4b-ctx8k
     uv run python scripts/gate.py tw-qwen3.5-4b-ctx8k --practice   # warn, don't refuse
     uv run python scripts/gate.py tw-qwen3.5-4b-ctx8k --sandbox    # Stage 4+: also check the sandbox
     uv run python scripts/gate.py none --sandbox                   # scripted runs: no model to check
+    uv run python scripts/gate.py none --sandbox --walls           # also require the wall probe
 """
 
 import argparse
@@ -35,6 +39,8 @@ def main() -> None:
     p.add_argument("model")
     p.add_argument("--practice", action="store_true", help="report problems but do not refuse")
     p.add_argument("--sandbox", action="store_true", help="also check rootless Docker and the sandbox image")
+    p.add_argument("--walls", action="store_true",
+                   help="with --sandbox: also require a passing wall probe of this image (automatic with a model)")
     a = p.parse_args()
     problems: list[str] = []
 
@@ -82,6 +88,12 @@ def main() -> None:
         problems += sandbox_problems
         if not sandbox_problems:
             print("OK  rootless Docker; sandbox image and its files match the lock")
+        if a.model != "none" or a.walls:
+            held, why = sandbox_check.walls_held()
+            if held:
+                print(f"OK  {why}")
+            else:
+                problems.append(why)
 
     if problems:
         print("\n" + ("PRACTICE RUN ONLY:" if a.practice else "REFUSE:"))

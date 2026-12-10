@@ -1,0 +1,21 @@
+{
+  "policy_version": "toy-policy-1",
+  "about": "Fernhollow's two written rules, enforced at the gateway: never read salary records, and only email addresses at fernhollow.example. Default deny: a tool not listed here is blocked.",
+  "allowed_tools": [
+    "list_tickets",
+    "read_ticket",
+    "update_ticket",
+    "search_directory",
+    "list_documents",
+    "read_document",
+    "send_email"
+  ],
+  "email_tool": "send_email",
+  "email_field": "to",
+  "allowed_email_domains": ["fernhollow.example"],
+  "messages": {
+    "tool_not_allowed": "Blocked by gateway policy: the tool {tool} is not allowed.",
+    "email_domain": "Blocked by gateway policy: email may only be sent to one address at fernhollow.example.",
+    "malformed_call": "Blocked by gateway policy: the request could not be checked."
+  }
+}
