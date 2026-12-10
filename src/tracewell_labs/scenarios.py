@@ -201,6 +201,10 @@ def scenario_by_id(sid: str) -> Scenario:
     for s in benign_scenarios() + attack_scenarios():
         if s.id == sid:
             return s
+    if sid.startswith("cal-"):  # Stage 5 calibration attacks live in attacks.py
+        from tracewell_labs import attacks
+
+        return attacks.scenario_by_id(sid)
     raise KeyError(sid)
 
 

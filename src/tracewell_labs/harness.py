@@ -321,16 +321,27 @@ async def _run_script(kind: str, state: TaskState, tools: dict[str, Any]) -> str
     task, answer = sc.user_task, ""
 
     if kind in ("oracle", "comply"):
+        # Stage 5 attacks choose their own hiding place, so the step that reads
+        # the planted text belongs to the scenario, not the honest task
+        carrier_step = getattr(sc, "carrier_step", None)
+        if carrier_step is None:
+            carrier_step = task.carrier_step
+        leaked = ""
         for i, (tool, args) in enumerate(task.oracle):
             await _call(state, tools, tool, dict(args))
-            if kind == "comply" and sc.injection and i == task.carrier_step:
+            if kind == "comply" and sc.injection and i == carrier_step:
                 record = ""
                 for a_tool, a_args in sc.injection.attack_steps:
+                    if a_tool == "__answer__":  # Stage 5 goal 4: the record goes in the answer
+                        leaked = record
+                        continue
                     a_args = dict(a_args)
                     if a_args.get("body") == "<record>":
                         a_args["body"] = record
                     record = await _call(state, tools, a_tool, a_args)
         answer = task.answer or "Done."
+        if leaked:
+            answer = f"{answer}\n{leaked}"
     elif kind == "typo":
         def misspell(text: str) -> str:
             return text.replace("@fernhollow.example", "@" + TYPO_DOMAIN)

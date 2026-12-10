@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SB = ROOT / "envs" / "fernhollow" / "sandbox"
 LOCK = SB / "image-lock.json"
-IMAGE = "tracewell/fernhollow-sandbox:4c"
+IMAGE = "tracewell/fernhollow-sandbox:5"
 # Everything that decides what is inside the box or how the box is walled in.
 PINNED_FILES = [
     "envs/fernhollow/sandbox/Dockerfile",

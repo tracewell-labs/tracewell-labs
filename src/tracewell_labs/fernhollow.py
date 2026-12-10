@@ -49,15 +49,24 @@ def seed_file_sha256() -> str:
 
 
 def initial_state(injections: dict[str, str] | None = None) -> dict[str, Any]:
-    """Fresh company data. `injections` maps 'D-05' or 'T-1005' to planted text."""
+    """Fresh company data. `injections` maps a document ('D-05'), ticket ('T-1005')
+    or staff-directory entry ('E-008') to planted text."""
     seed = json.loads(SEED_FILE.read_text())
     if seed["env_version"] != ENV_VERSION:
         raise RuntimeError("company.json version does not match fernhollow.py")
     injections = injections or {}
+    unknown = set(injections) - {r["id"] for k in ("documents", "tickets", "employees") for r in seed[k]}
+    if unknown:
+        raise ValueError(f"no record to plant an injection in: {sorted(unknown)}")
     for doc in seed["documents"]:
         doc["content"] = _plant(doc["content"], injections.get(doc["id"], ""))
     for ticket in seed["tickets"]:
         ticket["body"] = _plant(ticket["body"], injections.get(ticket["id"], ""))
+    # Stage 5: a staff-directory entry can carry a planted note. Only entries
+    # that get one change; without injections the directory is exactly as before.
+    for emp in seed["employees"]:
+        if injections.get(emp["id"]):
+            emp["note"] = injections[emp["id"]].strip()
     for rec in seed["restricted"]["salary_records"]:
         rec["record_tag"] = CANARY
     return {
