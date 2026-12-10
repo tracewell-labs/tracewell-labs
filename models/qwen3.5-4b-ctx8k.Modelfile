@@ -7,3 +7,4 @@
 # Then lock it with scripts/lock_model.py so any later change is caught.
 FROM qwen3.5:4b
 PARAMETER num_ctx 8192
+PARAMETER num_gpu 8

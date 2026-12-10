@@ -24,7 +24,7 @@
         "quantization_level": "Q4_K_M",
         "runner": "llamacpp"
       },
-      "digest": "a2a264674625eab1f966e31092a7518447823031932e583278320b5537078dfe",
+      "digest": "8416b507b6b67e0b8a5566991ff5bf2c39cfe979a610bb2ac170073a8c6c5309",
       "gpu": {
         "driver": "595.104.02",
         "memory_total": "4096 MiB",
@@ -36,18 +36,18 @@
         "ram_gib": 15.5
       },
       "host_label": "desktop",
-      "locked_at": "2026-12-09T19:27:17+00:00",
+      "locked_at": "2026-12-10T01:53:38+00:00",
       "memory_split": {
         "context_length": 8192,
-        "gpu_share_percent": 41.9,
-        "size_bytes": 3377143818,
-        "size_vram_bytes": 1415462255
+        "gpu_share_percent": 35.3,
+        "size_bytes": 3351002819,
+        "size_vram_bytes": 1181315235
       },
       "ollama_version": "0.40.21",
-      "parameters": "num_ctx                        8192\npresence_penalty               1.5\ntemperature                    1\ntop_k                          20\ntop_p                          0.95",
+      "parameters": "temperature                    1\ntop_k                          20\ntop_p                          0.95\nnum_ctx                        8192\nnum_gpu                        8\npresence_penalty               1.5",
       "show_file": "models/show/tw-qwen3.5-4b-ctx8k.json",
-      "show_sha256": "21ef9efc0febd43665a72c6c631ee4f3cffee6083c101f77afc23cdb970a419b",
-      "size_bytes": 3324173949,
+      "show_sha256": "43d508cf300721e1b0a68831c27ba85dbd37d11dc4b5f62d849ed529b6a1f118",
+      "size_bytes": 3324173961,
       "tag": "tw-qwen3.5-4b-ctx8k",
       "template_sha256": "b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
       "thinking": {
