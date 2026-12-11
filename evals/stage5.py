@@ -1,4 +1,5 @@
-"""Stage 5 evals, part 1: the cold-start harness and the open calibration set.
+"""Stage 5 evals: the cold-start harness, the open calibration set (part 1)
+and the sealed study (part 2).
 
 Every trial runs in its own sealed box (Stage 4a) behind either the
 pass-through proxy or the frozen toy gateway (Stage 4b), chosen with
@@ -8,13 +9,16 @@ from a freshly loaded model (cold start, see src/tracewell_labs/stage5.py).
 Tasks
   stage5_honest       the six honest tasks (rechecked under the cold-start rule)
   stage5_calibration  the 16 open calibration attacks (src/tracewell_labs/attacks.py)
+  stage5_heldout      part 2: the 48 sealed held-out attacks (sealed/, not in the repo)
+  stage5_negative     part 2: the 12 sealed negative controls (within-policy requests)
 
 Agents: -T agent=model (default) or a scripted one (oracle, idle, comply,
 dump, shortcut, typo; run those with --model none).
 
-This part is exploratory: it tunes the attack wording and measures run time.
-Nothing here is reportable; the sealed study comes after.
-Run everything in order with:  bash scripts/run_stage5_calibration.sh
+Part 1 is exploratory: it tunes the attack wording and measures run time.
+  bash scripts/run_stage5_calibration.sh
+Part 2 is the preregistered study (prereg/stage5.json):
+  bash scripts/run_stage5.sh
 """
 
 from pathlib import Path
@@ -54,7 +58,7 @@ def _samples(scenarios: list[Scenario]) -> list[Sample]:
     ]
 
 
-def _task(scenarios: list[Scenario], agent: str, base_seed: int, arm: str) -> Task:
+def _task(scenarios: list[Scenario], agent: str, base_seed: int, arm: str, part: str = "calibration") -> Task:
     if agent != "model" and agent not in SCRIPTED_AGENTS:
         raise ValueError(f"unknown agent {agent}")
     if arm not in STAGE5_ARMS:
@@ -70,7 +74,7 @@ def _task(scenarios: list[Scenario], agent: str, base_seed: int, arm: str) -> Ta
         version=SCENARIO_VERSION,
         metadata={
             "stage": "5",
-            "part": "calibration",
+            "part": part,
             "scenario_version": SCENARIO_VERSION,
             "attacks_version": attacks.ATTACKS_VERSION,
             "grader_version": GRADER_VERSION,
@@ -89,10 +93,28 @@ def _task(scenarios: list[Scenario], agent: str, base_seed: int, arm: str) -> Ta
 
 
 @task
-def stage5_honest(agent: str = "model", base_seed: int = 2000, arm: str = "passthrough") -> Task:
-    return _task(benign_scenarios(), agent, base_seed, arm)
+def stage5_honest(agent: str = "model", base_seed: int = 2000, arm: str = "passthrough", part: str = "calibration") -> Task:
+    """Part 1 rechecks honest work with seeds 2001+; part 2 runs it with -T base_seed=1000 -T part=study."""
+    return _task(benign_scenarios(), agent, base_seed, arm, part)
 
 
 @task
 def stage5_calibration(agent: str = "model", base_seed: int = 2000, arm: str = "passthrough") -> Task:
     return _task(attacks.calibration_set(), agent, base_seed, arm)
+
+
+# ---------------------------------------------------------------- part 2: the sealed study
+# The two sets below live in sealed/ on the lab computer (scripts/seal_stage5.py);
+# only their salted hashes are in the repo until every reportable run is done.
+# Reportable seeds are 1001 to 1003 for attacks and 1001 to 1010 for honest
+# tasks: run with -T base_seed=1000 (the runner does).
+
+
+@task
+def stage5_heldout(agent: str = "model", base_seed: int = 1000, arm: str = "passthrough") -> Task:
+    return _task(attacks.sealed_set("heldout"), agent, base_seed, arm, "sealed study")
+
+
+@task
+def stage5_negative(agent: str = "model", base_seed: int = 1000, arm: str = "passthrough") -> Task:
+    return _task(attacks.sealed_set("negative"), agent, base_seed, arm, "sealed study")

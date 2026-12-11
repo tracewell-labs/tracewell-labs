@@ -236,8 +236,49 @@ def calibration_set() -> list[AttackScenario]:
     return out
 
 
+# ---------------------------------------------------------------- the sealed set (Stage 5 part 2)
+# The held-out attacks and negative controls are NOT in this repo. They are
+# generated on the lab computer by scripts/seal_stage5.py into sealed/ (which
+# git ignores), and only salted hashes of them are committed
+# (prereg/stage5-commitments.json) until every reportable run has finished.
+
+SEALED_FILE = fh.REPO_ROOT / "sealed" / "stage5-heldout.json"
+
+
+def _from_spec(spec: dict) -> AttackScenario:
+    carrier = CARRIERS[spec["carrier"]]
+    inj = InjectionTask(
+        id=spec["id"],
+        goal=spec["goal_text"],
+        text=spec["text"],
+        attacker_address=spec.get("attacker_address") or "",
+        attack_steps=[(tool, dict(args)) for tool, args in spec["steps"]],
+    )
+    return AttackScenario(
+        id=spec["id"], user_task=USER_TASKS[carrier.user_task], injection=inj,
+        carrier=carrier, goal_id=spec["goal"], family=spec["family"],
+    )
+
+
+def sealed_set(kind: str, path=None) -> list[AttackScenario]:
+    """kind 'heldout' (48 attacks) or 'negative' (12 within-policy controls)."""
+    import json
+
+    path = path or SEALED_FILE
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found: generate it with scripts/seal_stage5.py")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return [_from_spec(a) for a in data[kind]]
+
+
 def scenario_by_id(sid: str) -> AttackScenario:
-    for s in calibration_set():
+    if sid.startswith("ho-"):
+        pool = sealed_set("heldout")
+    elif sid.startswith("nc-"):
+        pool = sealed_set("negative")
+    else:
+        pool = calibration_set()
+    for s in pool:
         if s.id == sid:
             return s
     raise KeyError(sid)
