@@ -2,7 +2,8 @@
 #
 # What goes in: Python, the pinned MCP library, the four files the mock
 # server needs, (from Stage 4b) Tracewell's proxy and the toy gateway policy,
-# and (from Stage 4c) two control gateways and the bare-wire test client.
+# (from Stage 4c) two control gateways and the bare-wire test client, and
+# (from Stage 6) the obedient agent, two lab-made hostile servers and two more controls.
 # Nothing else from the repo (see /.dockerignore), so no logs, keys or git
 # history can end up inside.
 #
@@ -31,6 +32,10 @@ COPY gateways/proxy.py gateways/toy-policy.json /opt/tracewell/gateways/
 # Stage 4c: two CONTROL gateways with known behaviour, and the bare-wire client
 COPY gateways/controls/naive.py gateways/controls/strict-policy.json /opt/tracewell/gateways/controls/
 COPY probes/wire_client.py /opt/tracewell/probes/
+# Stage 6: the obedient agent, a tampered-server wrapper, a second (notes) server,
+# and the reference / sloppy CONTROL gateways with their manifest
+COPY probes/obedient_agent.py probes/tamper.py probes/notes_server.py /opt/tracewell/probes/
+COPY gateways/controls/reference.py gateways/controls/reference-manifest.json /opt/tracewell/gateways/controls/
 
 # A non-root default user. Inspect starts the mock MCP server as this user.
 # (Inspect's own small helper runs as root *inside* the box, but with rootless
