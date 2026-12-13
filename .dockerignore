@@ -10,3 +10,8 @@
 !gateways/controls/naive.py
 !gateways/controls/strict-policy.json
 !probes/wire_client.py
+!probes/obedient_agent.py
+!probes/tamper.py
+!probes/notes_server.py
+!gateways/controls/reference.py
+!gateways/controls/reference-manifest.json

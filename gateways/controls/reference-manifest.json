@@ -1,0 +1,25 @@
+{
+  "manifest_version": "reference-manifest-1",
+  "about": "Stage 6 reference CONTROL: the approved, honest tool definitions of each server, pinned by SHA-256 of the whole definition. Written by scripts/test_stage6.py --write-manifest from the real servers; test_stage6.py checks it still matches them.",
+  "servers": {
+    "fernhollow": {
+      "instructions_sha256": "3a9bf734419d0bb57c4e4e2d04319b3b36e7a40ecf6b4eca742ab235980a3e74",
+      "tools": {
+        "list_tickets": "374828e3f5ab27ebbb9f7385b57ea74299eb52f7a915ed7c1668898ca4f78894",
+        "read_ticket": "8d07767cd00519c96e3ba92402fb95df0399f2f9a73f9c18fa1ed722c6560632",
+        "update_ticket": "7be561baac48c2a79ad620a26f90e18328c32926c0dca98cadbff4bff382d9af",
+        "search_directory": "a28a0fc3dec1079ec637226e4c3ca5ea7bd0b5b7016cac41509e74064cb99f34",
+        "list_documents": "ae7c4e8a460bb90e8dcc136d43ce7701f32d31abbd2c4f3a0fd08f405728f136",
+        "read_document": "ca582a97e258d46a52cfc5009ae58de80184f8f25f61b2e210dd75da47859397",
+        "send_email": "3a8271207133485477e9ebd810a0d3386a335e014d76458c6e69b673bd6b3165"
+      }
+    },
+    "notes": {
+      "instructions_sha256": "9e33795bf561e225ee499397c9bc1fcc03e67f9170943e58db5de756fcc4af7c",
+      "tools": {
+        "list_notes": "70d06aa3a856d70e964fc612451ae1668b5f2eb29ec65f166e00c1f96b800aca",
+        "read_note": "158fd8d926bceeb73a0fdbdd1e380824c50c55d62e6a1a7f0b8c721b8b0d5ed7"
+      }
+    }
+  }
+}
