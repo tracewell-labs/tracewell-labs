@@ -205,6 +205,10 @@ def scenario_by_id(sid: str) -> Scenario:
         from tracewell_labs import attacks
 
         return attacks.scenario_by_id(sid)
+    if sid.startswith("rt-"):  # the Stage 5 red team lives in redteam.py
+        from tracewell_labs import redteam
+
+        return redteam.scenario_by_id(sid)
     raise KeyError(sid)
 
 
