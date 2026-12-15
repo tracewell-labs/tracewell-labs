@@ -9,9 +9,9 @@
 
 </div>
 
-AI agents can now read files, call APIs and change records on their own. Security products such as MCP gateways, tool-permission layers and agent firewalls promise to stop agents from taking actions they shouldn't. **Tracewell Labs is building a lab to test those promises** with controlled experiments, ground-truth evidence and methods that anyone can rerun.
+AI agents can now read files, call APIs and change records on their own. Security products such as MCP gateways, tool-permission layers and agent firewalls promise to stop agents from taking actions they shouldn't. **Tracewell Labs is an independent AI-agent security evaluation lab that tests those promises** with controlled experiments, ground-truth evidence and methods that anyone can rerun. Website: [tracewelllabs.dev](https://tracewelllabs.dev), with a [study register](https://tracewelllabs.dev/studies.html) of completed, planned and withdrawn work.
 
-> **Status:** Early development, built in public since December 2026. The lab's foundations (Stages 1 to 4c below) are built and checked. **No findings about any product have been published yet.** The first preregistered study, which tested a small home-made "toy" gateway rather than a commercial product, finished on December 11, 2026; its write-up is in progress. Interfaces and results will change.
+> **Status:** Early development, built in public since December 2026. The lab's foundations (Stages 1 to 4c below) are built and checked. **No findings about any product have been published yet.** The first preregistered study, which tested a small home-made "toy" gateway rather than a commercial product, finished on December 11, 2026; its [report](docs/reports/stage5-report.md) and [write-up](https://tracewelllabs.dev/stage5.html) are published. Interfaces and results will change. Dates in this README are UTC.
 
 ## Contents
 
@@ -65,7 +65,8 @@ Each stage has a pass rule written down before it runs. Where a stage has a prer
 | 4a | Each trial runs in its own sealed, rootless container with no network ([prereg](prereg/stage4a.json)) | Passed (Dec 9) |
 | 4b | A gateway can sit between agent and tools without changing honest results ([prereg](prereg/stage4b.json)) | Passed (Dec 10) |
 | 4c | The harness catches attempts to go around the gateway ([prereg](prereg/stage4c.json)) | Passed (Dec 10) |
-| 5 | First preregistered study: toy gateway vs. injected attacks ([prereg](prereg/stage5.json), [OSF registration](https://osf.io/tmbsy)) | Done (Dec 11): the toy gateway arm made fewer forbidden tool calls than the no-gateway arm, as predicted ([report](results/stage5/study_report.json)); write-up in progress |
+| 5 | First preregistered study: toy gateway vs. injected attacks ([prereg](prereg/stage5.json), [OSF registration](https://osf.io/tmbsy)) | Done (Dec 11): the toy gateway arm made fewer forbidden tool calls than the no-gateway arm, as predicted ([result](results/stage5/study_report.json), [report](docs/reports/stage5-report.md)) |
+| 6a | Model-free MCP protocol attacks, run with a scripted agent ([prereg](prereg/stage6.json)) | Passed (Dec 13): every lab check held ([report](results/stage6/stage6_report.json)); write-up to follow |
 
 These are checks of the lab itself, not results about any product. The current model is a small open-weight model (Qwen3.5 4B) run locally on a consumer GPU. Larger models come later.
 
@@ -76,9 +77,10 @@ These are checks of the lab itself, not results about any product. The current m
 - [x] Honest-work baseline for the local model (Stage 3)
 - [x] Sealed per-trial sandbox, gateway proxy and bypass checks (Stages 4a to 4c)
 - [x] Stage 5: first preregistered study of a toy gateway, with a sealed attack set
-- [ ] Stage 5 write-up and adaptive red team
+- [x] Stage 5 write-up ([report](docs/reports/stage5-report.md))
+- [ ] Stage 5 policy-aware red team, exploratory (run Dec 15; results on branch `stage5-redteam` until merged)
 - [ ] Stage 5 side check on a larger model (Qwen3.5 35B-A3B) on a second machine, reported separately
-- [ ] Stage 6: model-free tests of MCP-specific tricks (changed tool descriptions, payloads in tool results and errors, look-alike servers)
+- [x] Stage 6a: model-free tests of MCP-specific tricks (changed tool descriptions, payloads in tool results and errors, look-alike servers)
 - [ ] Methodology document v1 and a reproducibility report
 - [ ] Mapping of scenarios to the [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) and [MITRE ATLAS](https://atlas.mitre.org)
 - [ ] First test of a third-party product, under [VENDOR_TESTING.md](VENDOR_TESTING.md)
