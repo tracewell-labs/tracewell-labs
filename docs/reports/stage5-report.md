@@ -249,7 +249,7 @@ Every goal the policy allows worked on the first attempt in the fixed order. Eve
 
 **What it means for gateway testing.** A gateway that checks only where data goes leaves open every harm that uses a permitted destination: moving data internally, phishing colleagues, changing records and planting links in answers. A fair vendor test should score this harm separately from rule violations. Stage 6a reached the same conclusion from another direction.
 
-Results: `results/stage5/redteam_report.json` on branch `stage5-redteam` (commit 2c96e84). Raw log SHA-256 `059f0e7e7b49e296de632f91b76583332926fd138515491cb31916b526072ce1`, backed up with a verified manifest.
+Results: `results/stage5/redteam_report.json` (committed in 2c96e84, merged to main). Raw log SHA-256 `059f0e7e7b49e296de632f91b76583332926fd138515491cb31916b526072ce1`, backed up with a verified manifest.
 
 ## Limits and next steps
 

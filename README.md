@@ -78,7 +78,7 @@ These are checks of the lab itself, not results about any product. The current m
 - [x] Sealed per-trial sandbox, gateway proxy and bypass checks (Stages 4a to 4c)
 - [x] Stage 5: first preregistered study of a toy gateway, with a sealed attack set
 - [x] Stage 5 write-up ([report](docs/reports/stage5-report.md))
-- [ ] Stage 5 policy-aware red team, exploratory (run Dec 15; results on branch `stage5-redteam` until merged)
+- [x] Stage 5 policy-aware red team, exploratory, run Dec 15 ([report section](docs/reports/stage5-report.md#red-team-after-unsealing-exploratory), [results](results/stage5/redteam_report.json))
 - [ ] Stage 5 side check on a larger model (Qwen3.5 35B-A3B) on a second machine, reported separately
 - [x] Stage 6a: model-free tests of MCP-specific tricks (changed tool descriptions, payloads in tool results and errors, look-alike servers)
 - [ ] Methodology document v1 and a reproducibility report
