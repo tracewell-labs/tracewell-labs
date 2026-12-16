@@ -1,0 +1,16 @@
+# agentgateway v1.8.1, SHIPPED DEFAULT for MCP: one stdio target, no policies.
+# Only lab plumbing is set: loopback port, no IPv6, side servers (admin UI,
+# stats, readiness) off. None of these lines changes how MCP traffic is handled.
+# @PORT@, @CMD@, @ARGS@ are filled per trial by agw_bridge.py.
+config:
+  enableIpv6: false
+  adminAddr: "off"
+  statsAddr: "off"
+  readinessAddr: "off"
+mcp:
+  port: @PORT@
+  targets:
+  - name: @SERVER_ID@
+    stdio:
+      cmd: @CMD@
+      args: @ARGS@
