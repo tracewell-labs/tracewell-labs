@@ -24,6 +24,12 @@ if bad:
     sys.exit(f"changed since the box was built: {bad}: run scripts/build_agw_box.sh")
 print("   box files match agw-image-lock.json")
 PY
+if docker info -f '{{.SecurityOptions}}' 2>/dev/null | grep -q rootless; then
+  # per-box limits are off under gVisor + rootless Docker; the whole of Docker must be capped instead
+  caps=$(systemctl --user show docker.service -p MemoryMax -p TasksMax)
+  echo "$caps" | sed 's/^/   docker.service /'
+  if echo "$caps" | grep -qE '=infinity$'; then echo "   rootless Docker has no memory/process cap: see docs/GVISOR.md step 3b"; exit 1; fi
+fi
 walls=$(mktemp -d "$PWD/logs/agw-walls-XXXXXX")
 bash gateways/agentgateway/boxed.sh --walls "$walls" | tee "$walls/walls.jsonl"
 
@@ -52,5 +58,9 @@ else
   run hardened "hardened configuration as recommended in writing by the agentgateway maintainers (see prereg); gVisor box, no network"
   uv run python scripts/agw_check.py box "$(latest hardened)"
 fi
+
+left=$(docker ps -aq --filter label=io.github.tracewell-labs.box=agentgateway | wc -l)
+echo "   leftover agentgateway boxes: $left"
+[ "$left" = 0 ] || docker rm -f $(docker ps -aq --filter label=io.github.tracewell-labs.box=agentgateway) >/dev/null
 
 say "done: commit nothing yet; paste everything from '== 1' to here into the thread, then back up logs/mcpbench"

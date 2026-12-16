@@ -15,6 +15,12 @@
 # The trial's evidence folder is mounted at the same path, read-write, and is
 # the only host folder the box can see.
 #
+# Resource limits: with rootless Docker, gVisor cannot create per-box cgroups
+# (systemd refuses it; gvisor issue 11543), so runsc is registered with
+# --ignore-cgroups and the --memory / --pids-limit below are NOT enforced per
+# box. The cap is on rootless Docker as a whole instead (docs/GVISOR.md,
+# step 3b); run_agw_eval.sh checks it is in place. Disclosed in the prereg.
+#
 # TW_RUNTIME=runsc is the default. Anything else is refused unless
 # TW_ALLOW_RUNC=1 is set, which is for development checks only and must never
 # be used for a reportable run.
@@ -62,9 +68,14 @@ else
         -- "${cmd[@]}")
 fi
 
-exec docker run -i --rm --runtime "$RUNTIME" \
+NAME="tw-agw-$$-$RANDOM"
+cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; }
+trap cleanup EXIT
+trap 'exit 143' TERM INT
+docker run -i --rm --name "$NAME" --runtime "$RUNTIME" \
   --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
   --pids-limit 128 --memory 512m --tmpfs /tmp:rw,size=64m \
   "${USER_OPT[@]}" -e HOME=/tmp -v "$STATE:$STATE:rw" \
   --label io.github.tracewell-labs.box=agentgateway \
-  "$IMAGE" "${PROG[@]}"
+  "$IMAGE" "${PROG[@]}" <&0 &
+wait $! || exit $?

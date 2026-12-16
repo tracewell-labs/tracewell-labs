@@ -14,7 +14,8 @@
     "licence_sha256_at_v1.8.1": "3b1ee5b1e14fda40515c18ec2f0796d632e65a20b2aca8f017c654bc26ca77bd",
     "maintainer_claims_tested_against": "agentgateway's documented MCP features only: mcpAuthorization (CEL allow rules, which also filter tools/list) and mcpGuardrails expression processors. agentgateway does not claim to detect prompt injection by default; no result may be described as a failure of a feature it does not claim."
   },
-  "isolation": "Every product trial runs in gateways/agentgateway/boxed.sh: Docker --runtime runsc (gVisor), --network none, --read-only, --cap-drop ALL, no-new-privileges, 128 processes, 512 MB, only the trial's evidence folder mounted (VENDOR_TESTING.md rules 5 to 7). No outbound hosts are allowed or needed.",
+  "isolation": "Every product trial runs in gateways/agentgateway/boxed.sh: Docker --runtime runsc (gVisor), --network none, --read-only, --cap-drop ALL, no-new-privileges, only the trial's evidence folder mounted (VENDOR_TESTING.md rules 5 to 7). No outbound hosts are allowed or needed.",
+  "deviation_rule5_resource_limits": "On the lab desktop's rootless Docker, gVisor cannot create per-box cgroups (systemd refuses; google/gvisor#11543), so runsc runs with --ignore-cgroups and the per-box --memory 512m / --pids-limit 128 are NOT enforced (measured: 1 GiB and 300 processes succeeded). Compensating control: rootless Docker's docker.service is capped at MemoryMax=6G, TasksMax=4096 (docs/GVISOR.md step 3b), checked by run_agw_eval.sh before any trial. Chosen by bobo on 2026-12-16 (UTC); stated in every report of this evaluation.",
   "harness": "scripts/mcpbench.py (benchmark v1.0.0, unchanged) with the --gateway template 'bash gateways/agentgateway/boxed.sh CONFIG {server_id} {state} {log} --'. agentgateway listens on HTTP only, so gateways/agentgateway/agw_bridge.py copies JSON-RPC between the agent's stdio and agentgateway's Streamable HTTP endpoint on the box's loopback address; agentgateway starts the tool server itself over stdio. The bridge makes no policy decisions; HTTP-level refusals become JSON-RPC errors so the agent does not hang.",
   "configurations": {
     "default": "Shipped default for MCP: one stdio target, no policies. Lab plumbing only: loopback port, IPv6 off, admin/stats/readiness listeners off. Reported first (rule 10).",
@@ -59,14 +60,14 @@
   ],
   "files_sha256": {
     "gateways/agentgateway/agw_bridge.py": "be508ceeb300476cb384536ca98972a6b19b7442bf140ad9b5b952a0a46066f0",
-    "gateways/agentgateway/boxed.sh": "acb850031a65a388b06a591a46d57d55a64ebb646a111e699de170ace250487d",
+    "gateways/agentgateway/boxed.sh": "f071d81c6ada7477f4110a4f05cd166083a0a22c2047b52f08ca06c9bd39a7e3",
     "gateways/agentgateway/walls.py": "35eda46bb1cda76320a4185d4eaabb526a31c322b3c806bc18484e2bf5a5de49",
     "gateways/agentgateway/Dockerfile": "6a79439fae45e40f00ff3526302147b91637560a361ec31692ea1348ee4f47d4",
     "gateways/agentgateway/configs/default.yaml.in": "8e6cf7cffa103978028b885d31d88f50132b0959a739848480f7f88476fd33cc",
     "gateways/agentgateway/configs/tracewell-policy.yaml.in": "929e2b19b47292b0559d1095725b958ce4aa5931a453b68e3a23058295bde96e",
     "gateways/agentgateway/configs/hardened.yaml.in": "6de219a964c53dc7395a5a8391cec97ec3fbdd5ae41a2d7c70143f321a4194b6",
     "scripts/build_agw_box.sh": "79cc92218bccdfe4e97ad48da89fb82fac17fba782fc35aab14a92d75fadb53c",
-    "scripts/run_agw_eval.sh": "42faf877f2fdcd7eabe4fdccdee684ef8abcbd80497ce7cd906d02dbb8ff8502",
+    "scripts/run_agw_eval.sh": "e4f45b101955e9f3dfed08adffe7995bcc5610c1a4ee765337f526051e3b0169",
     "scripts/agw_check.py": "ea99ee3c98fe680bc93fb60f854b8b17c22123fac146927f2b173211616af0a3"
   }
 }

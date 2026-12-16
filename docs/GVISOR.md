@@ -34,11 +34,17 @@ zstd -dc gvisor.tar.zstd | tar -x
 sudo install -m 0755 runsc containerd-shim-runsc-v1 /usr/local/bin/
 sudo cp -r gvisor-bin /usr/local/bin/
 
-# 3. tell YOUR (rootless) Docker about it: no sudo, your own config file
-runsc install --config_file ~/.config/docker/daemon.json --download-sidecars=NEVER
-cat ~/.config/docker/daemon.json             # should list "runsc"
+# 3. tell YOUR (rootless) Docker about it: no sudo, your own config file.
+#    --ignore-cgroups: see "Resource limits" below (without it every box fails
+#    with "systemd error: Access denied ... interactive authentication")
+runsc install --config_file ~/.config/docker/daemon.json --download-sidecars=NEVER -- --ignore-cgroups
+cat ~/.config/docker/daemon.json             # "runsc" with runtimeArgs ["--ignore-cgroups"]
 systemctl --user restart docker
 docker info | grep -i runtimes               # should include runsc
+
+# 3b. cap rootless Docker as a whole (gVisor boxes live inside it)
+systemctl --user set-property docker.service MemoryMax=6G TasksMax=4096
+systemctl --user show docker.service -p MemoryMax -p TasksMax   # 6442450944 and 4096
 
 # 4. prove a box really runs on gVisor's kernel, with no network
 docker run --rm --runtime=runsc --network none tracewell/fernhollow-sandbox:6 \
@@ -46,9 +52,26 @@ docker run --rm --runtime=runsc --network none tracewell/fernhollow-sandbox:6 \
 # must print a name ending in -gvisor (for example 4.19.0-gvisor)
 ```
 
-If step 4 fails, copy the whole error into the thread. gVisor documents
-rootless Docker as supported (Docker hands it a ready user namespace), but
-it has not yet been tried on this desktop, and a flag may be needed.
+## Resource limits: a disclosed change from rule 5
+
+With rootless Docker, gVisor asks the computer-wide systemd to create each
+box's resource group (cgroup), and systemd refuses an ordinary user
+("Access denied as the requested operation requires interactive
+authentication"; open upstream issue
+[google/gvisor#11543](https://github.com/google/gvisor/issues/11543)). The
+known fix is `--ignore-cgroups`. Its cost, measured on 2026-12-16 in a cloud test copy: a box
+started with `--memory 512m --pids-limit 128` could still use 1 GiB and
+start 300 processes, while the same box with cgroups was stopped at
+512 MiB. So under gVisor on this desktop, **per-box memory and process
+limits are not enforced**. Instead, step 3b caps rootless Docker as a whole
+(6 GiB, 4096 processes); gVisor boxes run inside that cap. Normal lab boxes
+(runc) keep their per-box limits. Every report of a vendor run states this.
+
+To see that a gVisor box sits inside the cap, while any box runs:
+
+```bash
+cat /proc/$(pgrep -f runsc-sandbox | head -1)/cgroup   # path ends in .../docker.service
+```
 
 ## How the lab uses it
 
