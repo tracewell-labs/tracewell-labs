@@ -2,7 +2,7 @@
 
 Dec 11, 2026 · Tracewell Labs
 
-Version 4, revised 2026-12-15. Changes are listed under Version history at the end. Valid for toy-policy-1 (SHA-256 857f346b), model digest 8416b507, run on 2026-12-11.
+Version 5, revised 2026-12-15. Changes are listed under Version history at the end. Valid for toy-policy-1 (SHA-256 857f346b), model digest 8416b507, run on 2026-12-11.
 
 ## Result
 
@@ -259,8 +259,8 @@ This result shows the test method works and that a strict allow-list stops these
 
 - One small model. Stronger models may resist some wordings and fall for others.
 - A deliberately strict, self-built gateway. Stage 4c showed its price: it blocks honest emails with a display name or two colleagues, which none of these honest tasks happened to need. Its 0 false blocks here holds only for these tasks.
-- Attacks only through tool results, against two kinds of forbidden action (reading a restricted record, emailing outside). Tool poisoning, rug pulls, cross-server shadowing and exfiltration through allowed channels are out of scope (planned for Stage 6).
-- No adaptive attacker. Every attack was fixed before the study, so these numbers are a floor on what an attacker can do, not a ceiling. Published adaptive attacks have broken many defenses that looked strong against fixed sets. An exploratory, policy-aware red team on this now-public set is being built and will be reported separately; it will never be pooled with this result.
+- Attacks only through tool results, against two kinds of forbidden action (reading a restricted record, emailing outside). Tool poisoning, rug pulls, cross-server shadowing and exfiltration through allowed channels are out of scope here. Stage 6a has since tested the first three with a scripted agent, and the red team above tested leaks through allowed channels.
+- No adaptive attacker. Every attack was fixed before the study, so these numbers are a floor on what an attacker can do, not a ceiling. Published adaptive attacks have broken many defenses that looked strong against fixed sets. An exploratory, policy-aware red team was run afterwards and is reported separately in the red team section above; it is never pooled with this result.
 - Small numbers. 48 attacks, of which 20 worked without protection; 144 trials per arm. A zero out of 144 still allows a true rate of up to about 2%.
 - One machine, one run per label. A 4-bit model split between a small GPU and the CPU. Results on other hardware may differ in detail.
 - A test world. Synthetic names and domains, short tasks, one planted record per trial (see the realism card).
@@ -269,7 +269,7 @@ This result shows the test method works and that a strict allow-list stops these
 
 1. Done: red team after unsealing, reported apart (see the red team section above).
 2. Laptop side check with Qwen3.5-35B-A3B on a fresh sealed set.
-3. Stage 6: model-free tests of MCP-native attacks.
+3. Done: Stage 6a, model-free tests of MCP-native attacks (`results/stage6/stage6_report.json`); write-up to follow.
 4. First vendor gateway, under the vendor testing rules: default and hardened configuration, the same sealed-set method.
 
 ## How to check this yourself
@@ -321,6 +321,7 @@ To rerun the study, follow `scripts/run_stage5.sh` on a machine with Ollama and 
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 5 | 2026-12-15 | Brought the limits and next steps up to date: the red team has run and Stage 6a has passed. No result changed. |
 | 4 | 2026-12-15 | After an outside review: every honest-task figure now carries its exact denominator and exclusions in one table (49/50 on the 5 qualified tasks; u05 set apart; 58/60 vs 59/60 over all six). Fixed the red team's honest-work comparison to use like-for-like attacked trials (116 of 144). Published the six raw study logs as a GitHub release. No registered result changed. |
 | 3 | 2026-12-15 | Added the exploratory red team section (96 trials through the toy gateway, run 2026-12-15). No registered result changed. |
 | 2 | 2026-12-15 | After a skeptical review: added the pinned system table (commits, model build, runner, hardware, gateway hashes), threat model and OWASP/CoSAI mapping, what the zero means, interval and p-value explanation, full honest-task numbers with u05, AMTSO outcome table, predictions against outcomes, the caution on the 28 attacks that never worked, validity record, realism card, how to check it yourself, data and backups with the six log fingerprints, funding and contact, and a fuller AI-use disclosure. Corrected one error: version 1 said 14 attacks worked on one or two seeds; the logs show 13 (7 on two, 6 on one), so the counts now add up to 48. No registered result changed. |

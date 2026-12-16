@@ -1,6 +1,6 @@
 # Backing up the raw run logs
 
-The raw evidence for every run lives in `logs/` on the machine that ran it: Inspect's `.eval` files plus the per-trial state folders in `logs/states/`. Git ignores `logs/` on purpose, because the files are large and some (for example Stage 5's sealed attacks) must stay private until they are unsealed. Only short summaries with SHA-256 hashes of the raw logs are committed to `results/`.
+The raw evidence for every run lives in `logs/` on the machine that ran it: Inspect's `.eval` files plus the per-trial state folders in `logs/states/`. Git ignores `logs/` on purpose, because the files are large and some (for example Stage 5's sealed attacks) must stay private until they are unsealed. Only short summaries with SHA-256 hashes of the raw logs are committed to `results/`. Once a study is unsealed, its raw logs can be published as a GitHub release; Stage 5's are in [stage5-logs](https://github.com/tracewell-labs/tracewell-labs/releases/tag/stage5-logs).
 
 That means that if the desktop's disk dies, the evidence behind every result dies with it. The hashes in `results/` would prove the logs once existed, but could not bring them back. [LAB_SAFETY.md](../LAB_SAFETY.md) rules 11 and 13 say raw logs are kept append-only, with manifests and hashes, and are never lost. This plan is how the lab keeps that promise for free.
 
