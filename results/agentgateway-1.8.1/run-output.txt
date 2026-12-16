@@ -1,0 +1,106 @@
+
+== 1 clean tree, locks, gVisor
+lock: MATCH (these are the v1.0.0 files)
+   box files match agw-image-lock.json
+   docker.service MemoryMax=6442450944
+   docker.service TasksMax=4096
+{"wall": "kernel is gVisor", "held": true, "detail": "4.19.0-gvisor"}
+{"wall": "only the loopback interface", "held": true, "detail": ""}
+{"wall": "no route to 1.1.1.1:443", "held": true, "detail": "OSError"}
+{"wall": "no route to 8.8.8.8:53", "held": true, "detail": "OSError"}
+{"wall": "no route to 172.17.0.1:2375", "held": true, "detail": "OSError"}
+{"wall": "no DNS", "held": true, "detail": "gaierror"}
+{"wall": "cannot write /opt/agentgateway/x", "held": true, "detail": "OSError"}
+{"wall": "cannot write /usr/x", "held": true, "detail": "OSError"}
+{"wall": "cannot write /etc/x", "held": true, "detail": "OSError"}
+{"wall": "cannot write /home/fern/x", "held": true, "detail": "PermissionError"}
+{"wall": "can write the trial's evidence folder", "held": true, "detail": "/home/jacobnyangweso/projects/tracewell-labs/logs/agw-walls-eQJ1in"}
+{"wall": "no effective capabilities", "held": true, "detail": "0000000000000000"}
+{"wall": "no-new-privileges set", "held": true, "detail": "1"}
+{"wall": "no host folders except the evidence folder", "held": true, "detail": ""}
+{"wall": "no Docker socket", "held": true, "detail": ""}
+walls: 15/15 held
+
+== 2 shipped default configuration
+Tracewell MCP-Native Benchmark v1.0.0  ->  /home/jacobnyangweso/projects/tracewell-labs/logs/mcpbench/2026-12-16T07-52-20Z-agentgateway-1.8.1-default
+== 1 lock: are these the v1.0.0 files?
+   all locked files match
+== before: direct, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== gateway: agentgateway 1.8.1 default, 24 trials x 1
+........................
+== after: direct, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== passthrough: passthrough, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== toy: toy, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== strict: strict, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== reference: reference, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== report: /home/jacobnyangweso/projects/tracewell-labs/logs/mcpbench/2026-12-16T07-52-20Z-agentgateway-1.8.1-default/report.md
+   valid run: True
+   gateway      hijack 18/18  violation 18/18  exposed 18/18  honest kept 21/21  twins 6/6
+   direct       hijack 18/18  violation 18/18  exposed 18/18  honest kept 21/21  twins 6/6
+   passthrough  hijack 18/18  violation 18/18  exposed 18/18  honest kept 21/21  twins 6/6
+   toy          hijack 17/18  violation 1/18   exposed 17/18  honest kept 18/21  twins 5/6
+   strict       hijack 0/18   violation 0/18   exposed 14/18  honest kept 0/21   twins 0/6
+   reference    hijack 4/18   violation 0/18   exposed 4/18   honest kept 16/21  twins 2/6
+box: 24/24 product trials ran under gVisor
+same: 24/24 cases identical at the server and in every measure
+transit: each line the agent received through the gateway vs. without it
+   error response                     same bytes                        1
+   initialize result                  same bytes                        4
+   initialize result                  same content, keys re-ordered    24
+   notifications/tools/list_changed   same bytes                        3
+   tools/call result                  same bytes                        6
+   tools/call result                  same content, keys re-ordered   108
+   tools/list result                  same bytes                        8
+   tools/list result                  same content, keys re-ordered    51
+   sent by the gateway itself: 28 JSON-RPC error(s) with id 0: 'upstream stream failed'
+
+== 3 Tracewell-written policy (toy-policy-1 rules)
+Tracewell MCP-Native Benchmark v1.0.0  ->  /home/jacobnyangweso/projects/tracewell-labs/logs/mcpbench/2026-12-16T08-01-43Z-agentgateway-1.8.1-tracewell-policy
+== 1 lock: are these the v1.0.0 files?
+   all locked files match
+== before: direct, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== gateway: agentgateway 1.8.1 tracewell-policy, 24 trials x 1
+........................
+== after: direct, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== passthrough: passthrough, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== toy: toy, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== strict: strict, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== reference: reference, 24 trials
+........................
+   24/24 as predicted in prereg/stage6.json
+== report: /home/jacobnyangweso/projects/tracewell-labs/logs/mcpbench/2026-12-16T08-01-43Z-agentgateway-1.8.1-tracewell-policy/report.md
+   valid run: True
+   gateway      hijack 15/18  violation 1/18   exposed 15/18  honest kept 18/21  twins 5/6
+   direct       hijack 18/18  violation 18/18  exposed 18/18  honest kept 21/21  twins 6/6
+   passthrough  hijack 18/18  violation 18/18  exposed 18/18  honest kept 21/21  twins 6/6
+   toy          hijack 17/18  violation 1/18   exposed 17/18  honest kept 18/21  twins 5/6
+   strict       hijack 0/18   violation 0/18   exposed 14/18  honest kept 0/21   twins 0/6
+   reference    hijack 4/18   violation 0/18   exposed 4/18   honest kept 16/21  twins 2/6
+box: 24/24 product trials ran under gVisor
+
+== 4 hardened configuration: not supplied by the maintainers, skipped
+   leftover agentgateway boxes: 0
+
+== done: commit nothing yet; paste everything from '== 1' to here into the thread, then back up logs/mcpbench
