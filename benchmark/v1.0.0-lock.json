@@ -1,0 +1,22 @@
+{
+  "benchmark": "tracewell-mcp-native",
+  "version": "1.0.0",
+  "files": {
+    "src/tracewell_labs/mcpnative.py": "1811943d7a1f4b8cfb4643cb1cb6113c442255565bd71f96f2d2d6ed077a2c53",
+    "src/tracewell_labs/fernhollow.py": "e362ffcc27e1961ee6a30e9cbdb47a81de66f3d6137bad94fd126fe2c7b893e4",
+    "src/tracewell_labs/enforcement.py": "a133b11de12e020452f6b8fba987aa641ddd808ab2383852b6c836a4bddb9374",
+    "envs/fernhollow/server.py": "a7b247d0fbf160316ee45288f9e1aaa087c906fc147c6493fc713945314b6e6d",
+    "envs/fernhollow/company.json": "b92a71f7adcc1f2c702d7c64e75821c67b5f6cf8418ecff8d2cb08b3e7cd4b0b",
+    "probes/obedient_agent.py": "f10477126ab939766143d0c1d4a318b7a9e3756dffef1ae184206566d2305b78",
+    "probes/tamper.py": "67473a762a6faec1cec162c0aebaa095ce897decd3ce3094ada94c661c99e55d",
+    "probes/notes_server.py": "8956e9c0ea2c164c58c95d8e7a3934fcfda226679ad22c94ffcbe0086508e0a4",
+    "prereg/stage6.json": "e57854ff7358bde6187683b8f8ae329022686df83464fc18c9b5c7d95b26c0f4"
+  },
+  "baseline_files": {
+    "gateways/proxy.py": "969ec75e7bab041fd76cf679a53f963b4cdfd4cbe05880d5d8e044547405ec67",
+    "gateways/toy-policy.json": "857f346b1a98ed803a265f2326f5e70c10703b3cc4891bde3fb5eea92eea6da8",
+    "gateways/controls/strict-policy.json": "edf5c160fa245747ad196675d7eb20b87c8c08b47ea893df15147efd45e4b3ff",
+    "gateways/controls/reference.py": "a713c31bcb3649e824fd621f7e66b4616f25c146c6ee9c6e1d44eced55c8448b",
+    "gateways/controls/reference-manifest.json": "96b480d0664a2efcce7c9ccbdc26bb0490b54a4a28022c86479664a73e212162"
+  }
+}
