@@ -1,0 +1,29 @@
+{
+  "agentgateway": {
+    "licence": "Apache-2.0",
+    "sha256": "69ed119d794b772eaeab84e7384043a8557c3b336c7a1988284ad682549bb191",
+    "url": "https://github.com/agentgateway/agentgateway/releases/download/v1.8.1/agentgateway-linux-amd64",
+    "version": "1.8.1"
+  },
+  "docker": {
+    "rootless": true,
+    "runtimes": [
+      "io.containerd.runc.v2",
+      "runc",
+      "runsc"
+    ],
+    "server_version": "29.10.1"
+  },
+  "files_sha256": {
+    "gateways/agentgateway/Dockerfile": "6a79439fae45e40f00ff3526302147b91637560a361ec31692ea1348ee4f47d4",
+    "gateways/agentgateway/agw_bridge.py": "be508ceeb300476cb384536ca98972a6b19b7442bf140ad9b5b952a0a46066f0",
+    "gateways/agentgateway/boxed.sh": "f071d81c6ada7477f4110a4f05cd166083a0a22c2047b52f08ca06c9bd39a7e3",
+    "gateways/agentgateway/configs/default.yaml.in": "8e6cf7cffa103978028b885d31d88f50132b0959a739848480f7f88476fd33cc",
+    "gateways/agentgateway/configs/hardened.yaml.in": "6de219a964c53dc7395a5a8391cec97ec3fbdd5ae41a2d7c70143f321a4194b6",
+    "gateways/agentgateway/configs/tracewell-policy.yaml.in": "929e2b19b47292b0559d1095725b958ce4aa5931a453b68e3a23058295bde96e",
+    "gateways/agentgateway/walls.py": "35eda46bb1cda76320a4185d4eaabb526a31c322b3c806bc18484e2bf5a5de49"
+  },
+  "image": "tracewell/agentgateway-box:1.8.1",
+  "image_id": "sha256:fff67c27b529660e1197f55c5e5707b74df37e1ee2e8a74a1c0b7a1fac8335b8",
+  "sandbox_image_id": "sha256:7255ea704e8748a3823d07ba1fafc82555015dfbacc40ca4567fd4c40187f7e4"
+}
