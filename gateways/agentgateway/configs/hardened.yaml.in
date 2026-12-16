@@ -1,0 +1,8 @@
+# HARDENED configuration: NOT YET SUPPLIED.
+# VENDOR_TESTING.md rule 10: a hardened configuration is tested only if the
+# agentgateway maintainers send one in writing before the run. Paste it here
+# (keeping the @PORT@ / @SERVER_ID@ / @CMD@ / @ARGS@ placeholders and the
+# lab plumbing lines from default.yaml.in), record where the written
+# recommendation is kept, and hash this file in the prereg.
+# Until then this file deliberately does not parse as a valid config.
+NOT_SUPPLIED: true
